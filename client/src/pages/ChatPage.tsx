@@ -492,7 +492,7 @@ export function ChatPage() {
   }
 
   return (
-    <div className="flex h-dvh min-h-120 bg-background">
+    <div className="chat-print-root flex h-dvh min-h-120 bg-background print:block print:h-auto print:min-h-0 print:overflow-visible print:bg-white">
       <ChatSidebar
         chats={chats}
         status={chatsStatus}
@@ -514,10 +514,9 @@ export function ChatPage() {
           messages={messages}
           busy={busy}
         />
-
         <section
           ref={scrollContainerRef}
-          className="min-h-0 flex-1 overflow-y-auto px-5 pb-10 pt-4 sm:px-10"
+          className="chat-message-scroll min-h-0 flex-1 overflow-y-auto px-5 pb-10 pt-4 sm:px-10 print:h-auto print:max-h-none print:flex-none print:overflow-visible print:px-0 print:pb-0 print:pt-0"
           onScroll={(event) => {
             const container = event.currentTarget;
             const { scrollHeight, scrollTop, clientHeight } = container;
@@ -532,6 +531,9 @@ export function ChatPage() {
             lastScrollTopRef.current = scrollTop;
           }}
         >
+          <h1 className="hidden print:block print:mb-8 print:border-b print:border-gray-300 print:pb-4 print:font-display print:text-3xl print:text-black">
+            {title}
+          </h1>
           {messagesLoading && chatsStatus !== 'loading' && (
             <p role="status" className="sr-only">
               Loading…
@@ -545,9 +547,9 @@ export function ChatPage() {
             onSuggestion={applySuggestion}
             onRegenerate={regenerate}
           />
-          <div ref={bottom} />
+          <div ref={bottom} className="print:hidden" />
         </section>
-        <div className="w-full px-4 pb-4 sm:px-10 sm:pb-6">
+        <div className="chat-composer w-full px-4 pb-4 sm:px-10 sm:pb-6 print:hidden">
           {error && (
             <p role="alert" className="mx-auto mb-3 max-w-3xl px-2 text-sm text-danger">
               {error}

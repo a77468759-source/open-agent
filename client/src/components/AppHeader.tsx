@@ -45,7 +45,7 @@ export function AppHeader({ title, sidebarCollapsed, onMenuClick, messages = [],
     }
   }
   return (
-    <header className="flex h-18 shrink-0 items-center gap-2 px-4 sm:px-6 lg:px-10">
+    <header className="flex h-18 shrink-0 items-center gap-2 px-4 sm:px-6 lg:px-10 print:hidden">
       <IconButton label="Open sidebar" onClick={onMenuClick} className={sidebarCollapsed ? '' : 'md:hidden'}>
         <Icon name="panel" />
       </IconButton>
@@ -69,6 +69,9 @@ export function AppHeader({ title, sidebarCollapsed, onMenuClick, messages = [],
         disabled={messages.length === 0 || busy}
       >
         <Icon name="download" />
+      </IconButton>
+      <IconButton label="Print chat" onClick={() => window.print()} disabled={messages.length === 0 || busy}>
+        <Icon name="printer" />
       </IconButton>
       <ThemeToggle />
     </header>

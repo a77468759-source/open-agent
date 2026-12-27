@@ -37,7 +37,7 @@ export function MessageList({
 }: Props) {
   if (loading) {
     return (
-      <div data-testid="message-placeholders" aria-hidden="true" className="mx-auto max-w-3xl space-y-10">
+      <div data-testid="message-placeholders" aria-hidden="true" className="mx-auto max-w-3xl space-y-10 print:hidden">
         <Skeleton className="ml-auto h-14 w-1/2 rounded-card" />
         <Skeleton className="h-24 w-full rounded-card" />
         <Skeleton className="ml-auto h-14 w-2/5 rounded-card" />
@@ -47,7 +47,7 @@ export function MessageList({
   }
   if (messages.length === 0) {
     return (
-      <div className="mx-auto flex min-h-full max-w-2xl flex-col items-center justify-center py-12 text-center has-[details[open]]:justify-start">
+      <div className="mx-auto flex min-h-full max-w-2xl flex-col items-center justify-center py-12 text-center has-[details[open]]:justify-start print:hidden">
         <h1 className="font-display text-4xl leading-tight sm:text-5xl">What would you like to explore?</h1>
         <p className="mt-4 text-muted">Ask a question, work through an idea, or get help with a task.</p>
         <div className="mt-10 flex flex-wrap justify-center gap-3">
@@ -67,7 +67,7 @@ export function MessageList({
     );
   }
   return (
-    <div className="mx-auto max-w-3xl space-y-10">
+    <div className="chat-message-list mx-auto max-w-3xl space-y-10 print:max-w-none print:space-y-6">
       {messages.map((message, index) => {
         const canRegenerate =
           !busy &&
@@ -78,7 +78,7 @@ export function MessageList({
         return message.role === 'user' ? (
           <article
             key={message.id}
-            className="ml-auto w-fit max-w-[85%] whitespace-pre-wrap rounded-card bg-accent px-5 py-3.5 leading-7 text-accent-text"
+            className="print-user-message ml-auto w-fit max-w-[85%] whitespace-pre-wrap rounded-card bg-accent px-5 py-3.5 leading-7 text-accent-text print:ml-0 print:w-full print:max-w-none print:rounded-none print:border-l-2 print:border-gray-700 print:bg-transparent print:px-0 print:py-0 print:pl-4 print:text-black"
           >
             {message.content}
           </article>
@@ -116,9 +116,9 @@ function AssistantMessage({
     : (message.toolsUsed ?? []).map((name) => ({ name, status: 'finished' as const }));
   const thinking = pending && busy && !message.content && !tools.some((tool) => tool.status === 'started');
   return (
-    <article>
+    <article className="print-assistant-message">
       {(tools.length > 0 || thinking) && (
-        <div className="mb-4 flex flex-wrap gap-2">
+        <div className="mb-4 flex flex-wrap gap-2 print:hidden">
           {tools.map((tool) => (
             <ToolBadge key={tool.name} {...tool} />
           ))}
@@ -140,7 +140,7 @@ function AssistantMessage({
       )}
 
       {!pending && message.content && (
-        <div className="mt-2 flex flex-wrap items-center gap-3">
+        <div className="mt-2 flex flex-wrap items-center gap-3 print:hidden">
           <CopyButton text={message.content} />
           {message.usage && (
             <span className="text-xs text-muted">
@@ -202,7 +202,7 @@ function MarkdownCodeBlock({ children }: { children: ReactNode }) {
       <IconButton
         label={copied ? 'Copied' : 'Copy code'}
         onClick={() => void copy()}
-        className="absolute right-2 top-2 size-8"
+        className="absolute right-2 top-2 size-8 print:hidden"
       >
         <Icon name={copied ? 'check' : 'copy'} />
       </IconButton>
