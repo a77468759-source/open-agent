@@ -51,6 +51,7 @@ export function MessageList({
       </div>
     );
   }
+
   if (messages.length === 0) {
     return (
       <div className="mx-auto flex min-h-full max-w-2xl flex-col items-center justify-center py-12 text-center has-[details[open]]:justify-start print:hidden">
@@ -72,6 +73,7 @@ export function MessageList({
       </div>
     );
   }
+
   return (
     <div className="chat-message-list mx-auto max-w-3xl space-y-10 print:max-w-none print:space-y-6">
       {messages.map((message, index) => {
@@ -87,6 +89,15 @@ export function MessageList({
             className="print-user-message ml-auto w-fit max-w-[85%] whitespace-pre-wrap rounded-card bg-accent px-5 py-3.5 leading-7 text-accent-text print:ml-0 print:w-full print:max-w-none print:rounded-none print:border-l-2 print:border-gray-700 print:bg-transparent print:px-0 print:py-0 print:pl-4 print:text-black"
           >
             {message.content}
+            {!busy && isPersistedMessageId(message.id) && (
+              <IconButton
+                label="Branch from this message"
+                onClick={() => onBranch(message.id)}
+                className="ml-auto mt-1 size-9 print:hidden"
+              >
+                <Icon name="git-branch" />
+              </IconButton>
+            )}
           </article>
         ) : (
           <AssistantMessage
@@ -124,6 +135,7 @@ function AssistantMessage({
     ? activeTools
     : (message.toolsUsed ?? []).map((name) => ({ name, status: 'finished' as const }));
   const thinking = pending && busy && !message.content && !tools.some((tool) => tool.status === 'started');
+
   return (
     <article className="print-assistant-message">
       {(tools.length > 0 || thinking) && (
@@ -135,19 +147,17 @@ function AssistantMessage({
         </div>
       )}
       {message.content && (
-        
         <div className="markdown-content leading-8">
-      <ReactMarkdown
-    rehypePlugins={[rehypeHighlight]}
-    components={{
-      pre: ({ children }) => <MarkdownCodeBlock>{children}</MarkdownCodeBlock>,
-      img: () => null,
-        }}
-       >
-      {message.content}
-       </ReactMarkdown>
+          <ReactMarkdown
+            rehypePlugins={[rehypeHighlight]}
+            components={{
+              pre: ({ children }) => <MarkdownCodeBlock>{children}</MarkdownCodeBlock>,
+              img: () => null,
+            }}
+          >
+            {message.content}
+          </ReactMarkdown>
         </div>
-        
       )}
 
       {!pending && message.content && (
@@ -182,17 +192,17 @@ function AssistantMessage({
 
 function CopyButton({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
+
   async function copy() {
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1500);
-   
-         } catch {
-  // Clipboard access may be blocked by the browser; the button simply stays unchanged.
-}
+    } catch {
+      // Clipboard access may be blocked by the browser; the button simply stays unchanged.
     }
-  
+  }
+
   return (
     <IconButton
       label={copied ? 'Copied' : 'Copy message'}
@@ -201,35 +211,5 @@ function CopyButton({ text }: { text: string }) {
     >
       <Icon name={copied ? 'check' : 'copy'} className="size-[18px]" />
     </IconButton>
-  );
-}
-
-function MarkdownCodeBlock({ children }: { children: ReactNode }) {
-  const [copied, setCopied] = useState(false);
-  const codeRef = useRef<HTMLPreElement>(null);
-
-  async function copy() {
-    try {
-      const code = codeRef.current?.textContent ?? '';
-      await navigator.clipboard.writeText(code);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1500);
-    } catch {
-      // Clipboard access can be blocked by the browser.
-    }
-  }
-
-  return (
-    <div className="relative my-4">
-      <IconButton
-        label={copied ? 'Copied' : 'Copy code'}
-        onClick={() => void copy()}
-        className="absolute right-2 top-2 size-8 print:hidden"
-      >
-        <Icon name={copied ? 'check' : 'copy'} />
-      </IconButton>
-
-      <pre ref={codeRef}>{children}</pre>
-    </div>
   );
 }
