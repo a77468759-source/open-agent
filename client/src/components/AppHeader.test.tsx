@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Message } from '../api/chats.ts';
 import { ThemeProvider } from '../theme/ThemeProvider.tsx';
@@ -19,21 +20,23 @@ describe('AppHeader export', () => {
 
     const { rerender } = render(
       <ThemeProvider>
-        <AppHeader
-          title="New chat"
-          sidebarCollapsed={false}
-          onMenuClick={vi.fn()}
-          messages={[]}
-          busy={false}
-        />
+      <AppHeader
+        title="New chat"
+        sidebarCollapsed={false}
+        onMenuClick={vi.fn()}
+        onSearchClick={vi.fn()}
+        messages={[]}
+        busy={false}
+      />
       </ThemeProvider>,
+      { wrapper: MemoryRouter },
     );
     expect(screen.getByRole('button', { name: 'Export chat as Markdown' })).toBeDisabled();
 
     const messages: Message[] = [{ id: '1', role: 'user', content: 'Hello' }];
     rerender(
       <ThemeProvider>
-        <AppHeader title="New chat" sidebarCollapsed={false} onMenuClick={vi.fn()} messages={messages} busy />
+        <AppHeader title="New chat" sidebarCollapsed={false} onMenuClick={vi.fn()} onSearchClick={vi.fn()} messages={messages} busy />
       </ThemeProvider>,
     );
     expect(screen.getByRole('button', { name: 'Export chat as Markdown' })).toBeDisabled();
@@ -68,8 +71,9 @@ describe('AppHeader export', () => {
 
     render(
       <ThemeProvider>
-        <AppHeader title="Trip to Kyoto" sidebarCollapsed={false} onMenuClick={vi.fn()} messages={messages} />
+        <AppHeader title="Trip to Kyoto" sidebarCollapsed={false} onMenuClick={vi.fn()} onSearchClick={vi.fn()} messages={messages} />
       </ThemeProvider>,
+      { wrapper: MemoryRouter },
     );
 
     await userEvent.click(screen.getByRole('button', { name: 'Export chat as Markdown' }));
@@ -109,8 +113,14 @@ describe('AppHeader account data export', () => {
 
     render(
       <ThemeProvider>
-        <AppHeader title="New chat" sidebarCollapsed={false} onMenuClick={vi.fn()} />
+        <AppHeader
+          title="New chat"
+          sidebarCollapsed={false}
+          onMenuClick={vi.fn()}
+          onSearchClick={vi.fn()}
+        />
       </ThemeProvider>,
+      { wrapper: MemoryRouter },
     );
 
     const exportPromise = userEvent.click(screen.getByRole('button', { name: 'Export my data' }));
@@ -155,8 +165,14 @@ describe('AppHeader account data export', () => {
 
     render(
       <ThemeProvider>
-        <AppHeader title="New chat" sidebarCollapsed={false} onMenuClick={vi.fn()} />
+        <AppHeader
+          title="New chat"
+          sidebarCollapsed={false}
+          onMenuClick={vi.fn()}
+          onSearchClick={vi.fn()}
+        />
       </ThemeProvider>,
+      { wrapper: MemoryRouter },
     );
 
     await userEvent.click(screen.getByRole('button', { name: 'Export my data' }));

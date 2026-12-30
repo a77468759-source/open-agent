@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import type { Message } from '../api/chats.ts';
 import { Icon } from './Icon.tsx';
 import { IconButton } from './IconButton.tsx';
@@ -80,6 +80,7 @@ export function MessageList({
         const canRegenerate =
           !busy &&
           message.role === 'assistant' &&
+          !message.stopped &&
           index === messages.length - 1 &&
           messages[index - 1]?.role === 'user';
 
@@ -89,7 +90,7 @@ export function MessageList({
             className="print-user-message ml-auto w-fit max-w-[85%] whitespace-pre-wrap rounded-card bg-accent px-5 py-3.5 leading-7 text-accent-text print:ml-0 print:w-full print:max-w-none print:rounded-none print:border-l-2 print:border-gray-700 print:bg-transparent print:px-0 print:py-0 print:pl-4 print:text-black"
           >
             {message.content}
-            {!busy && isPersistedMessageId(message.id) && (
+            {!busy && !message.stopped && isPersistedMessageId(message.id) && (
               <IconButton
                 label="Branch from this message"
                 onClick={() => onBranch(message.id)}
@@ -163,7 +164,7 @@ function AssistantMessage({
       {!pending && message.content && (
         <div className="mt-2 flex flex-wrap items-center gap-3 print:hidden">
           <CopyButton text={message.content} />
-          {!busy && isPersistedMessageId(message.id) && (
+          {!busy && !message.stopped && isPersistedMessageId(message.id) && (
             <IconButton
               label="Branch from this message"
               onClick={() => onBranch(message.id)}
@@ -191,25 +192,43 @@ function AssistantMessage({
 }
 
 function CopyButton({ text }: { text: string }) {
-  const [copied, setCopied] = useState(false);
+  const [status, setStatus] = useState<'idle' | 'copied' | 'error'>('idle');
+  const resetTimer = useRef<number | undefined>(undefined);
+
+  useEffect(() => {
+    return () => window.clearTimeout(resetTimer.current);
+  }, []);
 
   async function copy() {
+    window.clearTimeout(resetTimer.current);
+    setStatus('idle');
+
     try {
       await navigator.clipboard.writeText(text);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1500);
+      setStatus('copied');
+
+      resetTimer.current = window.setTimeout(() => {
+        setStatus('idle');
+      }, 2000);
     } catch {
-      // Clipboard access may be blocked by the browser; the button simply stays unchanged.
+      setStatus('error');
     }
   }
-
   return (
-    <IconButton
-      label={copied ? 'Copied' : 'Copy message'}
-      onClick={() => void copy()}
-      className="-ml-2.5 size-9"
-    >
-      <Icon name={copied ? 'check' : 'copy'} className="size-[18px]" />
-    </IconButton>
+    <div className="mt-2 flex items-center gap-2">
+      <IconButton
+        label={status === 'copied' ? 'Copied' : 'Copy message'}
+        onClick={() => void copy()}
+        className="-ml-2.5 size-9"
+      >
+        <Icon name={status === 'copied' ? 'check' : 'copy'} className="size-4.5" />
+      </IconButton>
+
+      {status === 'error' && (
+        <span role="alert" className="text-sm text-danger">
+          Could not copy. Please try again.
+        </span>
+      )}
+    </div>
   );
 }
