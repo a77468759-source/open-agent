@@ -85,20 +85,24 @@ export function MessageList({
           messages[index - 1]?.role === 'user';
 
         return message.role === 'user' ? (
-          <article
-            key={message.id}
-            className="print-user-message ml-auto w-fit max-w-[85%] whitespace-pre-wrap rounded-card bg-accent px-5 py-3.5 leading-7 text-accent-text print:ml-0 print:w-full print:max-w-none print:rounded-none print:border-l-2 print:border-gray-700 print:bg-transparent print:px-0 print:py-0 print:pl-4 print:text-black"
-          >
-            {message.content}
-            {!busy && !message.stopped && isPersistedMessageId(message.id) && (
-              <IconButton
-                label="Branch from this message"
-                onClick={() => onBranch(message.id)}
-                className="ml-auto mt-1 size-9 print:hidden"
-              >
-                <Icon name="git-branch" />
-              </IconButton>
-            )}
+          <article key={message.id} className="ml-auto w-fit max-w-[85%]">
+            <div className="print-user-message whitespace-pre-wrap rounded-card bg-accent px-5 py-3.5 leading-7 text-accent-text">
+              {message.content}
+            </div>
+
+            <div className="mt-1 flex justify-end print:hidden">
+              <CopyButton text={message.content} />
+
+              {!busy && !message.stopped && isPersistedMessageId(message.id) && (
+                <IconButton
+                  label="Branch from this message"
+                  onClick={() => onBranch(message.id)}
+                  className="size-9"
+                >
+                  <Icon name="git-branch" />
+                </IconButton>
+              )}
+            </div>
           </article>
         ) : (
           <AssistantMessage
@@ -191,7 +195,19 @@ function AssistantMessage({
   );
 }
 
-function CopyButton({ text }: { text: string }) {
+export function CopyButton({
+  text,
+  disabled = false,
+  label = 'Copy message',
+  showLabel = false,
+  className = '-ml-2.5 mt-2 size-9',
+}: {
+  text: string | (() => string);
+  disabled?: boolean
+  label?: string;
+  showLabel?: boolean;
+  className?: string;
+}) {
   const [status, setStatus] = useState<'idle' | 'copied' | 'error'>('idle');
   const resetTimer = useRef<number | undefined>(undefined);
 
@@ -204,7 +220,7 @@ function CopyButton({ text }: { text: string }) {
     setStatus('idle');
 
     try {
-      await navigator.clipboard.writeText(text);
+      await navigator.clipboard.writeText(typeof text === 'function' ? text() : text);
       setStatus('copied');
 
       resetTimer.current = window.setTimeout(() => {
@@ -216,14 +232,12 @@ function CopyButton({ text }: { text: string }) {
   }
   return (
     <div className="mt-2 flex items-center gap-2">
-      <IconButton
-        label={status === 'copied' ? 'Copied' : 'Copy message'}
-        onClick={() => void copy()}
-        className="-ml-2.5 size-9"
-      >
-        <Icon name={status === 'copied' ? 'check' : 'copy'} className="size-4.5" />
-      </IconButton>
-
+    <IconButton label={status === 'copied' ? 'Copied' : label} onClick={() => void copy()} disabled={disabled} className={className}>
+      <span className={showLabel ? 'flex items-center gap-2' : undefined}>
+        <Icon name={status === 'copied' ? 'check' : 'copy'} className="size-[18px]" />
+        {showLabel && <span>{status === 'copied' ? 'Copied' : label}</span>}
+      </span>
+    </IconButton>
       {status === 'error' && (
         <span role="alert" className="text-sm text-danger">
           Could not copy. Please try again.
