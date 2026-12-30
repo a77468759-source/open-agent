@@ -186,8 +186,9 @@ describe('AppHeader print', () => {
 
     render(
       <ThemeProvider>
-        <AppHeader title="New chat" sidebarCollapsed={false} onMenuClick={vi.fn()} messages={[]} busy={false} />
+        <AppHeader onSearchClick={vi.fn()} title="New chat" sidebarCollapsed={false} onMenuClick={vi.fn()} messages={[]} busy={false} />
       </ThemeProvider>,
+      { wrapper: MemoryRouter },
     );
 
     expect(screen.getByRole('button', { name: 'Print chat' })).toBeDisabled();
@@ -199,8 +200,9 @@ describe('AppHeader print', () => {
 
     render(
       <ThemeProvider>
-        <AppHeader title="New chat" sidebarCollapsed={false} onMenuClick={vi.fn()} messages={messages} busy />
+        <AppHeader onSearchClick={vi.fn()} title="New chat" sidebarCollapsed={false} onMenuClick={vi.fn()} messages={messages} busy />
       </ThemeProvider>,
+      { wrapper: MemoryRouter },
     );
 
     expect(screen.getByRole('button', { name: 'Print chat' })).toBeDisabled();
@@ -212,8 +214,9 @@ describe('AppHeader print', () => {
 
     render(
       <ThemeProvider>
-        <AppHeader title="New chat" sidebarCollapsed={false} onMenuClick={vi.fn()} messages={messages} busy={false} />
+        <AppHeader onSearchClick={vi.fn()} title="New chat" sidebarCollapsed={false} onMenuClick={vi.fn()} messages={messages} busy={false} />
       </ThemeProvider>,
+      { wrapper: MemoryRouter },
     );
 
     expect(screen.getByRole('button', { name: 'Print chat' })).toBeEnabled();
@@ -226,8 +229,9 @@ describe('AppHeader print', () => {
 
     render(
       <ThemeProvider>
-        <AppHeader title="New chat" sidebarCollapsed={false} onMenuClick={vi.fn()} messages={messages} busy={false} />
+        <AppHeader onSearchClick={vi.fn()} title="New chat" sidebarCollapsed={false} onMenuClick={vi.fn()} messages={messages} busy={false} />
       </ThemeProvider>,
+      { wrapper: MemoryRouter },
     );
 
     await userEvent.click(screen.getByRole('button', { name: 'Print chat' }));
