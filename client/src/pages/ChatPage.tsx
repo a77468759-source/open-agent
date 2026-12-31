@@ -919,7 +919,8 @@ export function ChatPage() {
                 Loading…
               </p>
             )}
-            <MessageList
+            <h1 className="hidden print:block text-xl font-semibold mb-6 break-words">{title}</h1>
+          <MessageList
                 userName={user?.name}
               messages={messages}
               loading={messagesLoading}

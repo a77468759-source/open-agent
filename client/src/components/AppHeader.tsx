@@ -116,6 +116,7 @@ export function AppHeader({
         <Icon name="download" />
       </IconButton>
 
+      <TextSizeControl value={textSize} onChange={onTextSizeChange} />
       <IconButton label="Print chat" onClick={() => window.print()} disabled={messages.length === 0 || busy}>
         <Icon name="printer" />
       </IconButton>
