@@ -23,6 +23,7 @@ const paths = {
     </>
   ),
   plus: <path d="M12 5v14M5 12h14" />,
+  reply: <path d="M5 5v5a4 4 0 0 0 4 4h10m-4-4 4 4-4 4" />,
   refresh: <path d="M20 7v5h-5M4 17v-5h5m11-5a8 8 0 0 0-14.5 2M4 17a8 8 0 0 0 14.5-2" />,
   printer: <><path d="M7 8V3h10v5" /><path d="M7 17H5a3 3 0 0 1-3-3v-3a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v3a3 3 0 0 1-3 3h-2" /><rect x="7" y="14" width="10" height="7" rx="1" /></>,
   search: <><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.4-4.4" /></>,
